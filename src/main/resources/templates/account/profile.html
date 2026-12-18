@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('My profile')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('account')}"></header>
+
+<!-- The CUSTOMER role's profile page. -->
+<main class="container section account-page">
+    <div th:replace="~{account/nav :: nav('profile')}"></div>
+    <div th:replace="~{fragments/shop :: flash}"></div>
+
+    <div class="account-grid">
+        <form class="panel" th:action="@{/account/profile}" th:object="${profileForm}" method="post" novalidate>
+            <h2>My details</h2>
+            <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                <label for="name">Full name</label>
+                <input id="name" th:field="*{name}" type="text" autocomplete="name">
+                <div class="error" th:if="${#fields.hasErrors('name')}" th:text="${#fields.errors('name')[0]}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <label for="email">Email</label>
+                <input id="email" th:field="*{email}" type="email" autocomplete="email">
+                <div class="error" th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+                <label for="phone">Mobile number</label>
+                <input id="phone" th:field="*{phone}" type="tel" autocomplete="tel">
+                <div class="error" th:if="${#fields.hasErrors('phone')}" th:text="${#fields.errors('phone')[0]}"></div>
+            </div>
+            <button class="btn" type="submit">Save my details</button>
+        </form>
+
+        <form class="panel" th:action="@{/account/password}" th:object="${passwordForm}" method="post" novalidate>
+            <h2>Change my password</h2>
+            <div class="field" th:classappend="${#fields.hasErrors('currentPassword')} ? 'has-error'">
+                <label for="currentPassword">Current password</label>
+                <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password">
+                <div class="error" th:if="${#fields.hasErrors('currentPassword')}" th:text="${#fields.errors('currentPassword')[0]}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('newPassword')} ? 'has-error'">
+                <label for="newPassword">New password</label>
+                <input id="newPassword" name="newPassword" type="password" autocomplete="new-password">
+                <div class="error" th:if="${#fields.hasErrors('newPassword')}" th:text="${#fields.errors('newPassword')[0]}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordsMatch')} ? 'has-error'">
+                <label for="confirmPassword">New password again</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
+                <div class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:text="${#fields.errors('confirmPassword')[0]}"></div>
+                <div class="error" th:if="${#fields.hasErrors('passwordsMatch')}" th:text="${#fields.errors('passwordsMatch')[0]}"></div>
+            </div>
+            <button class="btn outline" type="submit">Change password</button>
+        </form>
+    </div>
+
+    <form th:action="@{/logout}" method="post" style="margin-top:1.5rem">
+        <button class="btn outline" type="submit">Sign out</button>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

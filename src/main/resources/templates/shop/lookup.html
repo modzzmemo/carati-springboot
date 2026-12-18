@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Find your reservation')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('lookup')}"></header>
+
+<main class="container section" style="max-width:560px">
+    <p class="eyebrow">My reservation</p>
+    <h1>Find your reservation</h1>
+    <div th:replace="~{fragments/shop :: flash}"></div>
+    <form class="panel" th:action="@{/reservation/find}" th:object="${lookupForm}" method="get" novalidate>
+        <div class="field" th:classappend="${#fields.hasErrors('code')} ? 'has-error'">
+            <label for="code">Your private code</label>
+            <input id="code" th:field="*{code}" type="text" maxlength="12" placeholder="ABCD234XYZ" style="text-transform:uppercase">
+            <div class="error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+        </div>
+        <button class="btn" type="submit">Show my reservation</button>
+        <p class="small muted" style="margin-top:1rem">Have an account? <a th:href="@{/account/history}">All your reservations are in your history.</a></p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

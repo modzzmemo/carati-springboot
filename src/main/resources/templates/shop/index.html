@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Luxury Jewellery')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('home')}"></header>
+
+<main>
+    <!-- 1. Hero (Hero.jsx): the panoramic picture on a computer, a portrait with a headline on a phone -->
+    <section class="home-hero">
+        <h1 class="sr-only">Carati: the sculpture of light</h1>
+        <img class="desktop" th:src="@{/assets/home-hero.webp}" alt="Carati: the sculpture of light">
+        <div class="mobile">
+            <img th:src="@{/assets/home-hero-mobile.webp}" alt="">
+            <div>
+                <span>Haute joaillerie</span>
+                <h1>Carati: the<br>sculpture of<br>light.</h1>
+            </div>
+        </div>
+        <a class="scroll-cue" href="#collections" aria-label="Scroll to the collections">
+            <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+    </section>
+
+    <!-- Today's gold rate: the number every price on the site is built from -->
+    <div class="rates" aria-label="Today's gold rates">
+        <div class="container">
+            <span>TODAY'S GOLD RATE</span>
+            <span th:each="r : ${rates}"><span th:text="${r.key} + 'K'">18K</span>
+                <b th:text="'EGP ' + ${#numbers.formatDecimal(r.value, 1, 'COMMA', 0, 'POINT')}">5,000</b> / g</span>
+        </div>
+    </div>
+
+    <!-- 2. Featured collections (FeaturedCollections.jsx): one tile per category -->
+    <section id="collections" class="collections">
+        <div class="container">
+            <div class="title-rule"><h2>Featured collections</h2></div>
+            <div class="collection-grid">
+                <a class="collection" th:each="c, s : ${categories}" th:if="${s.index < 4}"
+                   th:href="@{/shop(category=${c.id})}">
+                    <div class="img"><img th:src="@{${ {'/assets/col-bold-look.webp', '/assets/col-diamonds-ruby.webp',
+                            '/assets/col-whispers-gold.webp', '/assets/col-blush-sunset.webp'}[s.index] }}"
+                                          th:alt="${c.name}" loading="lazy"></div>
+                    <div class="meta">
+                        <h3 th:text="${c.name}">Rings</h3>
+                        <span class="explore">EXPLORE &rarr;</span>
+                    </div>
+                </a>
+            </div>
+            <p class="center" style="margin:3rem 0 0"><a class="btn outline" th:href="@{/shop}">View all</a></p>
+        </div>
+    </section>
+
+    <!-- Recently viewed: from the carati_recent cookie, only after the shopper accepted cookies -->
+    <section class="collections" th:if="${!#lists.isEmpty(recent)}" style="padding-top:0">
+        <div class="container">
+            <div class="title-rule"><h2>Recently viewed</h2></div>
+            <div class="products four">
+                <a class="product" th:each="item : ${recent}" th:href="@{/pieces/{id}(id=${item.piece.id})}">
+                    <div class="img"><img th:src="@{${item.piece.photo}}" th:alt="${item.piece.title}" loading="lazy"></div>
+                    <h3 th:text="${item.piece.title}">Title</h3>
+                    <p class="price" th:text="'EGP ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">EGP 0</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Film (FilmSection.jsx) -->
+    <section class="film">
+        <video th:src="@{/assets/film.mp4}" autoplay muted loop playsinline></video>
+        <div class="caption container">
+            <div>
+                <span>Carati Jewels &mdash; cinematic vision</span>
+                <h3>The poetry of fine gold &amp; light</h3>
+            </div>
+            <p>Scroll to reveal our heritage &darr;</p>
+        </div>
+    </section>
+
+    <!-- 4. Heritage (HeritageSection.jsx) -->
+    <section class="heritage">
+        <div class="text">
+            <span>Our heritage</span>
+            <h2>18 years of<br>brilliance</h2>
+            <p>Since 2008, Carati has been a symbol of trust, elegance and excellence. A legacy built on
+                craftsmanship, integrity and a deep love for fine jewellery.</p>
+            <div><a class="btn light" th:href="@{/story}">Our story</a></div>
+        </div>
+        <img th:src="@{/assets/heritage.webp}" alt="The Carati workshop" loading="lazy">
+    </section>
+
+    <!-- 5 + 6. Signature pieces and "Make it personal" over one blurred background (HomePage.jsx) -->
+    <div class="ambient">
+        <div class="bg" th:style="'background-image:url(' + @{/assets/hero.webp} + ')'"></div>
+
+        <section class="signature">
+            <div class="container">
+                <div class="title-rule on-dark"><h2>Our Signature Pieces</h2></div>
+                <div class="signature-row">
+                    <a class="signature-card" th:each="item : ${signature}" th:href="@{/pieces/{id}(id=${item.piece.id})}">
+                        <div class="img"><img th:src="@{${item.piece.photo}}" th:alt="${item.piece.title}" loading="lazy"></div>
+                        <h3 th:text="${item.piece.title}">Title</h3>
+                        <p th:text="'EGP ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">EGP 0</p>
+                    </a>
+                </div>
+                <p class="center" style="margin:3rem 0 0"><a class="btn light" th:href="@{/shop}">Shop all jewellery</a></p>
+            </div>
+        </section>
+
+        <section class="personal">
+            <div class="container">
+                <h2>Make it<br>personal.</h2>
+                <img class="cutout" th:src="@{/assets/model-cutout.png}" alt="" loading="lazy">
+                <div class="offer">
+                    <h3>Personalized<br>service.</h3>
+                    <p>Book a private jewellery consultation.</p>
+                    <div class="rule"></div>
+                    <a class="btn light" th:href="@{/contact}">Book an appointment</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

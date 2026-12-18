@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${pieceId == null} ? 'Add a piece' : 'Edit piece')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('pieces')}"></aside>
+    <main style="max-width:820px">
+        <p><a th:href="@{/admin/pieces}">&larr; Pieces</a></p>
+        <h1 th:text="${pieceId == null} ? 'Add a piece' : 'Edit piece'">Piece</h1>
+
+        <form class="panel" method="post" th:object="${pieceForm}" novalidate
+              th:action="${pieceId == null} ? @{/admin/pieces/new} : @{/admin/pieces/{id}/edit(id=${pieceId})}">
+            <div class="flash bad" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+            <div class="grid-2">
+                <div class="field" th:classappend="${#fields.hasErrors('serialNumber')} ? 'has-error'">
+                    <label for="serialNumber">Serial number</label>
+                    <input id="serialNumber" th:field="*{serialNumber}" placeholder="CRT-R-0105">
+                    <div class="error" th:if="${#fields.hasErrors('serialNumber')}" th:errors="*{serialNumber}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                    <label for="title">Title</label>
+                    <input id="title" th:field="*{title}">
+                    <div class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('categoryId')} ? 'has-error'">
+                    <label for="categoryId">Category</label>
+                    <select id="categoryId" th:field="*{categoryId}">
+                        <option value="">Choose...</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Rings</option>
+                    </select>
+                    <div class="error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('karat')} ? 'has-error'">
+                    <label for="karat">Karat</label>
+                    <select id="karat" th:field="*{karat}">
+                        <option value="">Choose...</option>
+                        <option th:each="k : ${karats}" th:value="${k}" th:text="${k} + 'K'">18K</option>
+                    </select>
+                    <div class="error" th:if="${#fields.hasErrors('karat')}" th:errors="*{karat}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('weightGrams')} ? 'has-error'">
+                    <label for="weightGrams">Weight (g)</label>
+                    <input id="weightGrams" th:field="*{weightGrams}" inputmode="decimal">
+                    <div class="error" th:if="${#fields.hasErrors('weightGrams')}" th:errors="*{weightGrams}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('makingChargePerGram')} ? 'has-error'">
+                    <label for="makingChargePerGram">Making charge per gram (EGP)</label>
+                    <input id="makingChargePerGram" th:field="*{makingChargePerGram}" inputmode="decimal">
+                    <div class="error" th:if="${#fields.hasErrors('makingChargePerGram')}" th:errors="*{makingChargePerGram}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('stoneValue')} ? 'has-error'">
+                    <label for="stoneValue">Stone value (EGP)</label>
+                    <input id="stoneValue" th:field="*{stoneValue}" inputmode="decimal">
+                    <div class="error" th:if="${#fields.hasErrors('stoneValue')}" th:errors="*{stoneValue}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('publication')} ? 'has-error'">
+                    <label for="publication">Shown in the shop?</label>
+                    <select id="publication" th:field="*{publication}">
+                        <option th:each="p : ${publications}" th:value="${p}" th:text="${p}">PUBLISHED</option>
+                    </select>
+                    <div class="error" th:if="${#fields.hasErrors('publication')}" th:errors="*{publication}"></div>
+                </div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('imageUrl')} ? 'has-error'">
+                <label for="imageUrl">Image URL (for example /catalogue/CRT-R-0101.webp)</label>
+                <input id="imageUrl" th:field="*{imageUrl}">
+                <div class="error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}" rows="4"></textarea>
+                <div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+            <p class="small muted">Price = (gold rate + making charge) &times; weight + stone value. It is calculated every day from the gold rate.</p>
+            <button class="btn" type="submit">Save</button>
+        </form>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+Carati - Java Spring Boot project
+CCS2304-CS244 Advanced Programming Applications
+
+Team
+Moaayed Sayed     241014029
+Sohayb Walid      241006710
+Omar Tamer        241004236
+Ahmed Al Motaz    241014006
+Mahmoud Hatem     241014696
+
+GitHub repository
+https://github.com/modzzmemo/carati-springboot
+
+Inside this folder
+docs/Carati-Project-Report.docx                     Report: idea, features, UML, roles and permissions
+docs/schema.sql                                     Database schema
+docs/uml-class-diagram.png                          UML class diagram
+docs/uml-use-case-diagram.png                       UML use case diagram
+presentation/Carati-Spring-Boot-Presentation.pptx   Presentation
+README.md                                           How to run the project

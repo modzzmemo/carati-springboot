@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Messages')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('messages')}"></aside>
+    <main style="max-width:900px">
+        <h1>Messages</h1>
+        <p class="muted small">Sent from the shop's Contact page. Each one is also emailed to the shop in the background.</p>
+        <p th:if="${#lists.isEmpty(messages)}" class="muted">No messages yet.</p>
+        <div class="panel" th:each="m : ${messages}" style="margin-bottom:1rem" th:style="${m.handled} ? 'opacity:.6;margin-bottom:1rem'">
+            <div class="section-head" style="margin-bottom:.5rem">
+                <div>
+                    <b th:text="${m.subject}">Subject</b>
+                    <div class="small muted" th:text="${m.name} + ' <' + ${m.email} + '> · ' + ${#temporals.format(m.createdAt, 'dd MMM yyyy HH:mm')}">from</div>
+                </div>
+                <form th:action="@{/admin/messages/{id}/toggle(id=${m.id})}" method="post">
+                    <button class="btn small outline" type="submit" th:text="${m.handled} ? 'Mark unread' : 'Mark handled'">Mark handled</button>
+                </form>
+            </div>
+            <p th:text="${m.message}" style="white-space:pre-line">Message</p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

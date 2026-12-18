@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Our story')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('story')}"></header>
+
+<section class="page-hero">
+    <img th:src="@{/assets/story-hero.webp}" alt="">
+    <div class="container">
+        <h1>La Maison</h1>
+        <div class="diamond-rule" aria-hidden="true"><i></i></div>
+        <p class="tagline">Made once. Made for you. Since 2008.</p>
+    </div>
+</section>
+
+<main class="container section" style="max-width:760px; line-height:1.8">
+    <p>Carati began in a small atelier with a simple promise: no two pieces alike. Every ring, necklace,
+        bracelet and pair of earrings is made once, weighed, and engraved with its own serial number.</p>
+    <p>Because our pieces are gold, their value moves with the price of gold. That is why every price in our
+        shop is calculated from that day's gold rate, the piece's weight, its making charge, and its stones.
+        When you reserve a piece, we freeze that price for you.</p>
+    <p>Reserve online, then pay in the shop, by InstaPay or by mobile wallet. Our team verifies every
+        payment personally before your purchase is confirmed, and you collect your piece with a private code.</p>
+    <p><a class="btn" th:href="@{/shop}">Discover the collection</a></p>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

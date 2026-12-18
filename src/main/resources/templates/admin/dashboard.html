@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Dashboard')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('dashboard')}"></aside>
+    <main>
+        <h1>Dashboard</h1>
+        <p class="muted small" th:text="'These numbers were loaded by 7 database queries running in parallel on the stats- thread pool, in ' + ${stats.elapsedMillis} + ' ms.'">x</p>
+        <div class="stats">
+            <div class="stat">Available pieces<b th:text="${stats.availablePieces}">0</b></div>
+            <div class="stat">Reserved pieces<b th:text="${stats.reservedPieces}">0</b></div>
+            <div class="stat">Sold pieces<b th:text="${stats.soldPieces}">0</b></div>
+            <div class="stat">Pending reservations<b th:text="${stats.pendingOrders}">0</b></div>
+            <div class="stat">Confirmed sales<b th:text="'EGP ' + ${#numbers.formatDecimal(stats.confirmedSales, 1, 'COMMA', 2, 'POINT')}">0</b></div>
+            <div class="stat">Customers<b th:text="${stats.customers}">0</b></div>
+            <div class="stat">Unread messages<b th:text="${stats.unreadMessages}">0</b></div>
+        </div>
+
+        <div class="section-head" style="margin:2rem 0 1rem"><h2>Latest orders</h2>
+            <a class="btn small outline" th:href="@{/admin/orders}">All orders</a></div>
+        <table class="data">
+            <thead><tr><th>Code</th><th>Customer</th><th>Pieces</th><th>Total</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(recent)}"><td colspan="6" class="muted">No orders yet. Reserve something in the shop.</td></tr>
+            <tr th:each="o : ${recent}">
+                <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.lookupCode}">CODE</a></td>
+                <td th:text="${o.contactName}">name</td>
+                <td th:text="${#lists.size(o.items)}">1</td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(o.total, 1, 'COMMA', 2, 'POINT')}">0</td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(o.status.name())}" th:text="${o.status}">PENDING</span></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd MMM HH:mm')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="section-head" style="margin:2rem 0 1rem"><h2>Gold rates today</h2>
+            <a class="btn small outline" th:href="@{/admin/gold-rates}">Change</a></div>
+        <div class="stats">
+            <div class="stat" th:each="r : ${rates}"><span th:text="${r.karat} + 'K'">18K</span>
+                <b th:text="${#numbers.formatDecimal(r.ratePerGram, 1, 'COMMA', 2, 'POINT')}">0</b></div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Cookies')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('cookies')}"></header>
+
+<main class="container section" style="max-width:820px; line-height:1.7">
+    <p class="eyebrow">Your privacy</p>
+    <h1>Cookies</h1>
+    <p>A cookie is a small piece of text this site asks your browser to keep. We only store piece numbers
+        and your choice: never your name, phone or email. JavaScript cannot read any of them (HttpOnly).</p>
+
+    <table class="cookies">
+        <thead>
+        <tr><th>Name</th><th>Why</th><th>Kind</th><th>Kept for</th></tr>
+        </thead>
+        <tbody>
+        <tr><td><code>JSESSIONID</code></td><td>Keeps your visit together (basket, staff login).</td><td>Necessary</td><td>Until you close the browser</td></tr>
+        <tr><td><code>carati_consent</code></td><td>Remembers your Accept / Decline choice.</td><td>Necessary</td><td>6 months</td></tr>
+        <tr><td><code>carati_basket</code></td><td>The piece numbers in your basket, so it is still there next time.</td><td>Necessary</td><td>30 days</td></tr>
+        <tr><td><code>carati_recent</code></td><td>The last pieces you opened, shown on the home page.</td><td>Optional (only after Accept)</td><td>30 days</td></tr>
+        </tbody>
+    </table>
+
+    <p>Your current choice:
+        <b th:text="${cookieConsent == 'accepted'} ? 'Accepted' : (${cookieConsent == 'declined'} ? 'Declined' : 'Not chosen yet')">-</b></p>
+
+    <form method="post" th:action="@{/cookies/consent}" style="display:flex; gap:.6rem; flex-wrap:wrap">
+        <input type="hidden" name="back" value="/cookies">
+        <button class="btn" name="choice" value="accept">Accept optional cookies</button>
+        <button class="btn outline" name="choice" value="decline">Decline optional cookies</button>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

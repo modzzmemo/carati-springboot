@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The customer's own menu, on every /account page. -->
+<div th:fragment="nav(active)" class="account-head">
+    <div>
+        <p class="eyebrow">My Carati</p>
+        <h1 th:text="'Hello, ' + ${account.name}">Hello</h1>
+        <p class="muted small" th:text="${account.code} + ' · member since ' + ${#temporals.format(account.registeredAt ?: account.createdAt, 'MMMM yyyy')}">CUS-000001</p>
+    </div>
+    <nav class="tabs" aria-label="My account">
+        <a th:href="@{/account}" th:classappend="${active == 'home'} ? 'active'">Overview</a>
+        <a th:href="@{/account/history}" th:classappend="${active == 'history'} ? 'active'">History</a>
+        <a th:href="@{/account/profile}" th:classappend="${active == 'profile'} ? 'active'">Profile</a>
+    </nav>
+</div>
+</body>
+</html>

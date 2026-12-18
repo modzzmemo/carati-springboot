@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Pieces')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('pieces')}"></aside>
+    <main>
+        <div class="section-head" style="margin-bottom:0">
+            <h1>Pieces</h1>
+            <a class="btn small" th:href="@{/admin/pieces/new}">Add a piece</a>
+        </div>
+        <div th:replace="~{fragments/admin :: flash}"></div>
+        <table class="data">
+            <thead><tr><th></th><th>Serial</th><th>Title</th><th>Category</th><th>Karat</th><th>Weight</th><th>Price today</th><th>Status</th><th>Shop</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${pieces}" th:with="p=${item.piece}">
+                <td><img th:src="@{${p.photo}}" alt=""></td>
+                <td th:text="${p.serialNumber}">serial</td>
+                <td th:text="${p.title}">title</td>
+                <td th:text="${p.category.name}">cat</td>
+                <td th:text="${p.karat} + 'K'">18K</td>
+                <td th:text="${p.weightGrams} + ' g'">g</td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">0</td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(p.status.name())}" th:text="${p.status}">AVAILABLE</span></td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(p.publication.name())}" th:text="${p.publication}">PUBLISHED</span></td>
+                <td class="actions">
+                    <a class="btn small outline" th:href="@{/admin/pieces/{id}/edit(id=${p.id})}">Edit</a>
+                    <form th:action="@{/admin/pieces/{id}/delete(id=${p.id})}" method="post"
+                          onsubmit="return confirm('Remove this piece from the shop?');">
+                        <button class="btn small danger" type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

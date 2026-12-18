@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Sign in')}"></head>
+<body>
+<div class="login">
+    <form class="panel" th:action="@{/admin/login}" th:object="${loginForm}" method="post" novalidate>
+        <p class="eyebrow">Carati staff</p>
+        <h1>Sign in</h1>
+        <div class="flash bad" th:if="${error}" th:text="${error}" role="alert"></div>
+        <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+            <label for="email">Email</label>
+            <input id="email" th:field="*{email}" type="email" autocomplete="username">
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password">
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <button class="btn" type="submit" style="width:100%">Sign in</button>
+        <p class="small muted" style="margin-top:1rem">The first account is set in application.properties
+            (carati.admin.email / carati.admin.password). <a th:href="@{/}">Back to the shop</a></p>
+    </form>
+</div>
+</body>
+</html>

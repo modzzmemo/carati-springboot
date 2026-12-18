@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Categories')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('categories')}"></aside>
+    <main style="max-width:820px">
+        <h1>Categories</h1>
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <form class="panel" th:action="@{/admin/categories}" th:object="${categoryForm}" method="post" novalidate style="margin-bottom:1.5rem">
+            <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                <label for="name">New category</label>
+                <div class="inline" style="width:100%">
+                    <input id="name" th:field="*{name}" placeholder="Anklets" style="flex:1">
+                    <button class="btn small" type="submit">Add</button>
+                </div>
+                <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+        </form>
+
+        <table class="data">
+            <thead><tr><th>Name</th><th>Pieces</th><th>Rename</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="entry : ${categories}">
+                <td th:text="${entry.key.name}">Rings</td>
+                <td th:text="${entry.value}">0</td>
+                <td>
+                    <form class="inline" th:action="@{/admin/categories/{id}/rename(id=${entry.key.id})}" method="post">
+                        <input name="name" th:value="${entry.key.name}" aria-label="New name" required maxlength="60">
+                        <button class="btn small outline" type="submit">Rename</button>
+                    </form>
+                </td>
+                <td>
+                    <form th:action="@{/admin/categories/{id}/delete(id=${entry.key.id})}" method="post"
+                          onsubmit="return confirm('Delete this category?');">
+                        <button class="btn small danger" type="submit" th:disabled="${entry.value > 0}">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

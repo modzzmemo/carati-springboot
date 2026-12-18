@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Orders')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+    <main>
+        <div class="section-head" style="margin-bottom:0">
+            <h1>Orders</h1>
+            <form th:action="@{/admin/orders/expire-now}" method="post">
+                <button class="btn small outline" type="submit" title="The background job does this every minute">Run expiry check now</button>
+            </form>
+        </div>
+        <div th:replace="~{fragments/admin :: flash}"></div>
+        <div class="tabs">
+            <a th:href="@{/admin/orders}" th:classappend="${selected == null} ? 'active'">All</a>
+            <a th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s})}" th:text="${s}"
+               th:classappend="${s == selected} ? 'active'">PENDING</a>
+        </div>
+        <table class="data">
+            <thead><tr><th>Code</th><th>Customer</th><th>Phone</th><th>Pieces</th><th>Total</th><th>Status</th><th>Held until</th><th>Created</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(orders)}"><td colspan="8" class="muted">No orders.</td></tr>
+            <tr th:each="o : ${orders}">
+                <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.lookupCode}">CODE</a></td>
+                <td th:text="${o.contactName}">name</td>
+                <td th:text="${o.contactPhone}">phone</td>
+                <td th:text="${#lists.size(o.items)}">1</td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(o.total, 1, 'COMMA', 2, 'POINT')}">0</td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(o.status.name())}" th:text="${o.status}">PENDING</span></td>
+                <td th:text="${o.pending} ? ${#temporals.format(o.reservedUntil, 'HH:mm')} : '-'">-</td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

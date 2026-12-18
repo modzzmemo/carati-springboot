@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Contact')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('contact')}"></header>
+
+<main class="container section" style="max-width:720px">
+    <p class="eyebrow">Personalised service</p>
+    <h1>Contact us</h1>
+    <p class="muted">A question about a piece, a size, or something made for you? Write to us.</p>
+    <div th:replace="~{fragments/shop :: flash}"></div>
+
+    <form class="panel" th:action="@{/contact}" th:object="${contactForm}" method="post" novalidate>
+        <div class="grid-2">
+            <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                <label for="name">Name</label>
+                <input id="name" th:field="*{name}" type="text" autocomplete="name">
+                <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <label for="email">Email</label>
+                <input id="email" th:field="*{email}" type="email" autocomplete="email">
+                <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('subject')} ? 'has-error'">
+            <label for="subject">Subject</label>
+            <input id="subject" th:field="*{subject}" type="text">
+            <div class="error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></div>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('message')} ? 'has-error'">
+            <label for="message">Message</label>
+            <textarea id="message" th:field="*{message}" rows="6"></textarea>
+            <div class="error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></div>
+        </div>
+        <button class="btn" type="submit">Send message</button>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

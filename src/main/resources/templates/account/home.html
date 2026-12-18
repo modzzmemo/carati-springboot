@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('My account')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('account')}"></header>
+
+<!-- The CUSTOMER role's home page. -->
+<main class="container section account-page">
+    <div th:replace="~{account/nav :: nav('home')}"></div>
+    <div th:replace="~{fragments/shop :: flash}"></div>
+
+    <div class="stats">
+        <div class="stat">Loyalty tier<b th:text="${#strings.capitalize(account.vipTier)}">Standard</b>
+            <span class="small muted" th:if="${nextTier}" th:text="'Next: ' + ${nextTier}">x</span></div>
+        <div class="stat">Total spent<b th:text="'EGP ' + ${#numbers.formatDecimal(account.totalSpend, 1, 'COMMA', 0, 'POINT')}">0</b></div>
+        <div class="stat">Reservations<b th:text="${orderCount}">0</b></div>
+        <div class="stat">Purchases<b th:text="${confirmedCount}">0</b></div>
+    </div>
+
+    <div class="account-grid">
+        <section class="panel">
+            <h2>Reserved for you now</h2>
+            <p class="muted" th:if="${#lists.isEmpty(pending)}">Nothing on hold right now.
+                <a th:href="@{/shop}">Browse the collection</a></p>
+            <div class="hold" th:each="o : ${pending}">
+                <div>
+                    <a th:href="@{/reservation/{c}(c=${o.lookupCode})}" class="code" th:text="${o.lookupCode}">CODE</a>
+                    <span class="small muted" th:text="${#lists.size(o.items)} + ' piece(s) · held until ' + ${#temporals.format(o.reservedUntil, 'HH:mm')}">x</span>
+                </div>
+                <b th:text="'EGP ' + ${#numbers.formatDecimal(o.total, 1, 'COMMA', 0, 'POINT')}">0</b>
+            </div>
+            <p class="small muted" th:unless="${#lists.isEmpty(pending)}">Pay and collect in the boutique before the time is up.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Latest activity</h2>
+            <ul class="timeline">
+                <li th:each="a : ${activity}">
+                    <b th:text="${a.actionLabel}">Signed in</b>
+                    <span class="small muted" th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy HH:mm')}">date</span>
+                    <span class="small" th:if="${a.details}" th:text="${a.details}">details</span>
+                </li>
+            </ul>
+            <a class="small" th:href="@{/account/history}">See my full history &rarr;</a>
+        </section>
+    </div>
+
+    <section class="panel" style="margin-top:1.5rem">
+        <h2>Latest reservations</h2>
+        <p class="muted" th:if="${#lists.isEmpty(recentOrders)}">No reservations yet.</p>
+        <table class="data" th:unless="${#lists.isEmpty(recentOrders)}">
+            <thead><tr><th>Code</th><th>Pieces</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${recentOrders}">
+                <td><a th:href="@{/reservation/{c}(c=${o.lookupCode})}" th:text="${o.lookupCode}">CODE</a></td>
+                <td th:text="${#lists.size(o.items)}">1</td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(o.total, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(o.status.name())}" th:text="${o.status}">PENDING</span></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

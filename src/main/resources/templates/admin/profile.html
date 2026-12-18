@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('My profile')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('profile')}"></aside>
+    <!-- The STAFF role's profile page: details, password, and this staff member's own history. -->
+    <main style="max-width:1100px">
+        <h1>My profile</h1>
+        <div th:replace="~{fragments/admin :: flash}"></div>
+        <div class="stats">
+            <div class="stat">Email<b style="font-size:1rem" th:text="${user.email}">x</b></div>
+            <div class="stat">Role<b th:text="${#strings.capitalize(#strings.toLowerCase(user.role))}">Owner</b></div>
+            <div class="stat">Staff since<b th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">date</b></div>
+            <div class="stat">Orders I closed<b th:text="${#lists.size(closedOrders)}">0</b></div>
+        </div>
+
+        <div class="grid-2" style="gap:1.5rem;align-items:start">
+            <form class="panel" th:action="@{/admin/profile/password}" th:object="${passwordForm}" method="post" novalidate>
+                <h2>Change my password</h2>
+                <div class="field" th:classappend="${#fields.hasErrors('currentPassword')} ? 'has-error'">
+                    <label for="currentPassword">Current password</label>
+                    <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password">
+                    <div class="error" th:if="${#fields.hasErrors('currentPassword')}" th:text="${#fields.errors('currentPassword')[0]}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('newPassword')} ? 'has-error'">
+                    <label for="newPassword">New password</label>
+                    <input id="newPassword" name="newPassword" type="password" autocomplete="new-password">
+                    <div class="error" th:if="${#fields.hasErrors('newPassword')}" th:text="${#fields.errors('newPassword')[0]}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordsMatch')} ? 'has-error'">
+                    <label for="confirmPassword">New password again</label>
+                    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
+                    <div class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:text="${#fields.errors('confirmPassword')[0]}"></div>
+                    <div class="error" th:if="${#fields.hasErrors('passwordsMatch')}" th:text="${#fields.errors('passwordsMatch')[0]}"></div>
+                </div>
+                <button class="btn" type="submit">Change password</button>
+            </form>
+
+            <div class="panel">
+                <h2>Payments I confirmed or cancelled</h2>
+                <p class="muted" th:if="${#lists.isEmpty(closedOrders)}">None yet.</p>
+                <table class="data" th:unless="${#lists.isEmpty(closedOrders)}">
+                    <thead><tr><th>Code</th><th>Customer</th><th>Total</th><th>Status</th><th>When</th></tr></thead>
+                    <tbody>
+                    <tr th:each="o : ${closedOrders}">
+                        <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.lookupCode}">CODE</a></td>
+                        <td th:text="${o.contactName}">name</td>
+                        <td th:text="'EGP ' + ${#numbers.formatDecimal(o.total, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        <td><span class="badge" th:classappend="${#strings.toLowerCase(o.status.name())}" th:text="${o.status}">x</span></td>
+                        <td th:text="${#temporals.format(o.closedAt, 'dd MMM HH:mm')}">date</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 style="margin-top:2rem">My activity</h2>
+        <table class="data">
+            <thead><tr><th>When</th><th>What</th><th>Details</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(activity)}"><td colspan="3" class="muted">Nothing yet.</td></tr>
+            <tr th:each="a : ${activity}">
+                <td th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy HH:mm')}">date</td>
+                <td th:text="${a.actionLabel}">Signed in</td>
+                <td class="muted" th:text="${a.details} ?: ''">details</td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Your reservation')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('lookup')}"></header>
+
+<main class="container section" style="max-width:760px">
+    <div class="flash ok" th:if="${justReserved}" role="status">
+        Your pieces are reserved. <span th:if="${order.contactEmail}">A confirmation email is on its way.</span>
+        Keep your code safe.
+    </div>
+
+    <p class="eyebrow">Reservation</p>
+    <div class="code" th:text="${order.lookupCode}">CODE</div>
+    <p>
+        <span class="badge" th:classappend="${#strings.toLowerCase(order.status.name())}" th:text="${order.status}">PENDING</span>
+        <span class="muted small" th:text="'for ' + ${order.contactName}">for</span>
+    </p>
+
+    <div th:if="${order.pending}" class="panel" style="margin:1.5rem 0">
+        <p class="muted small">Held for you until <b th:text="${#temporals.format(order.reservedUntil, 'HH:mm')}">00:00</b></p>
+        <div class="countdown" id="countdown" th:attr="data-until=${#temporals.format(order.reservedUntil, 'yyyy-MM-dd''T''HH:mm:ss')}">--:--</div>
+        <p class="small">Pay in the shop, by InstaPay or by mobile wallet within this time. Our team confirms your
+            purchase after verifying the payment. Show this code when you collect.</p>
+    </div>
+    <p th:if="${order.status.name() == 'CONFIRMED'}">Your purchase is confirmed. Collect it in the shop with your code.</p>
+    <p th:if="${order.status.name() == 'EXPIRED'}">This reservation expired before it was confirmed, and the pieces were released.</p>
+    <p th:if="${order.status.name() == 'CANCELLED'}">This reservation was cancelled.</p>
+
+    <table class="specs">
+        <tr th:each="line : ${order.items}">
+            <td><span th:text="${line.titleAtPurchase}">Title</span>
+                <div class="small muted" th:text="${line.karatAtPurchase} + 'K · ' + ${line.weightAtPurchase} + ' g · gold at EGP ' + ${line.goldRateAtPurchase} + '/g'">x</div></td>
+            <td th:text="'EGP ' + ${#numbers.formatDecimal(line.priceAtPurchase, 1, 'COMMA', 2, 'POINT')}">0</td>
+        </tr>
+        <tr><td><b>Total</b></td><td><b th:text="'EGP ' + ${#numbers.formatDecimal(order.total, 1, 'COMMA', 2, 'POINT')}">0</b></td></tr>
+    </table>
+    <p><a class="btn outline" th:href="@{/shop}">Continue browsing</a></p>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+<script>
+    // A simple countdown to the end of the reservation.
+    (function () {
+        var el = document.getElementById('countdown');
+        if (!el) return;
+        var until = new Date(el.getAttribute('data-until')).getTime();
+        function tick() {
+            var left = Math.max(0, Math.floor((until - Date.now()) / 1000));
+            var m = Math.floor(left / 60), s = left % 60;
+            el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+            if (left === 0) { el.textContent = 'Time is up'; clearInterval(timer); }
+        }
+        var timer = setInterval(tick, 1000);
+        tick();
+    })();
+</script>
+</body>
+</html>

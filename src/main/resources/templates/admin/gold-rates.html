@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Gold rates')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('rates')}"></aside>
+    <main style="max-width:820px">
+        <h1>Gold rates</h1>
+        <p class="muted small">Changing a rate re-prices every piece of that karat at once. Reservations already made keep the price they froze.
+            A change of more than 10% must be confirmed.</p>
+        <div th:replace="~{fragments/admin :: flash}"></div>
+        <table class="data">
+            <thead><tr><th>Karat</th><th>Rate per gram (EGP)</th><th>Last change</th><th>New rate</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${rates}">
+                <td><b th:text="${r.karat} + 'K'">18K</b></td>
+                <td th:text="${#numbers.formatDecimal(r.ratePerGram, 1, 'COMMA', 2, 'POINT')}">0</td>
+                <td class="small muted" th:text="${#temporals.format(r.updatedAt, 'dd MMM HH:mm')} + (${r.updatedBy} != null ? ' by ' + ${r.updatedBy} : '')">x</td>
+                <td>
+                    <form class="inline" th:action="@{/admin/gold-rates/{k}(k=${r.karat})}" method="post">
+                        <input name="ratePerGram" inputmode="decimal" required style="width:120px" aria-label="New rate"
+                               th:value="${confirmKarat == r.karat} ? ${confirmRate} : ${r.ratePerGram}">
+                        <label class="check" th:if="${confirmKarat == r.karat}" style="margin:0">
+                            <input type="checkbox" name="confirm" value="true"> Confirm
+                        </label>
+                        <button class="btn small" type="submit">Save</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

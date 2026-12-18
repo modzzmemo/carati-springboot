@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Order')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('orders')}"></aside>
+    <main style="max-width:900px">
+        <p><a th:href="@{/admin/orders}">&larr; Orders</a></p>
+        <h1 th:text="'Order ' + ${order.lookupCode}">Order</h1>
+        <p><span class="badge" th:classappend="${#strings.toLowerCase(order.status.name())}" th:text="${order.status}">PENDING</span></p>
+        <div th:replace="~{fragments/admin :: flash}"></div>
+
+        <div class="grid-2">
+            <div class="panel">
+                <h3>Customer</h3>
+                <p th:text="${order.contactName}">name</p>
+                <p th:text="${order.contactPhone}">phone</p>
+                <p th:text="${order.contactEmail} ?: 'No email given'">email</p>
+                <p th:if="${order.customer}"><a th:href="@{/admin/customers/{id}(id=${order.customer.id})}"
+                                                th:text="'Customer ' + ${order.customer.code}">customer</a></p>
+            </div>
+            <div class="panel">
+                <h3>Timeline</h3>
+                <p class="small" th:text="'Reserved ' + ${#temporals.format(order.createdAt, 'dd MMM yyyy HH:mm')}">x</p>
+                <p class="small" th:if="${order.pending}" th:text="'Held until ' + ${#temporals.format(order.reservedUntil, 'dd MMM yyyy HH:mm')}">x</p>
+                <p class="small" th:if="${order.closedAt}"
+                   th:text="${order.status} + ' ' + ${#temporals.format(order.closedAt, 'dd MMM yyyy HH:mm')} + (${order.closedBy} != null ? ' by ' + ${order.closedBy} : ' by the expiry job')">x</p>
+            </div>
+        </div>
+
+        <h2 style="margin-top:2rem">Pieces (prices frozen at reservation)</h2>
+        <table class="data">
+            <thead><tr><th></th><th>Piece</th><th>Karat</th><th>Weight</th><th>Gold rate</th><th>Making / g</th><th>Stones</th><th>Price</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${order.items}">
+                <td><img th:src="@{${i.piece.photo}}" alt=""></td>
+                <td><span th:text="${i.titleAtPurchase}">title</span><div class="small muted" th:text="${i.piece.serialNumber}">serial</div></td>
+                <td th:text="${i.karatAtPurchase} + 'K'">18K</td>
+                <td th:text="${i.weightAtPurchase} + ' g'">g</td>
+                <td th:text="${i.goldRateAtPurchase}">rate</td>
+                <td th:text="${i.makingChargePerGramAtPurchase}">making</td>
+                <td th:text="${i.stoneValueAtPurchase}">stones</td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(i.priceAtPurchase, 1, 'COMMA', 2, 'POINT')}">0</td>
+            </tr>
+            <tr><td colspan="7"><b>Total</b></td><td><b th:text="'EGP ' + ${#numbers.formatDecimal(order.total, 1, 'COMMA', 2, 'POINT')}">0</b></td></tr>
+            </tbody>
+        </table>
+
+        <div class="actions" style="margin-top:1.5rem" th:if="${order.pending}">
+            <form th:action="@{/admin/orders/{id}/confirm(id=${order.id})}" method="post">
+                <button class="btn" type="submit">Payment verified - confirm sale</button>
+            </form>
+            <form th:action="@{/admin/orders/{id}/cancel(id=${order.id})}" method="post"
+                  onsubmit="return confirm('Cancel this reservation and release the pieces?');">
+                <button class="btn danger" type="submit">Cancel reservation</button>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

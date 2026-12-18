@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Create an account')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('account')}"></header>
+
+<main class="container section auth wide">
+    <!-- VALIDATION: every field is checked by RegisterForm; each message appears under its field. -->
+    <form class="panel" th:action="@{/register}" th:object="${registerForm}" method="post" novalidate>
+        <p class="eyebrow">My Carati</p>
+        <h1>Create an account</h1>
+        <p class="muted small">Your reservations and everything you do on your account are kept in your history.</p>
+        <div class="flash bad" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+        <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+            <label for="name">Full name</label>
+            <input id="name" th:field="*{name}" type="text" autocomplete="name">
+            <div class="error" th:if="${#fields.hasErrors('name')}" th:text="${#fields.errors('name')[0]}"></div>
+        </div>
+        <div class="grid-2">
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <label for="email">Email</label>
+                <input id="email" th:field="*{email}" type="email" autocomplete="email">
+                <div class="error" th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}"></div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+                <label for="phone">Mobile number</label>
+                <input id="phone" th:field="*{phone}" type="tel" autocomplete="tel" placeholder="01001234567">
+                <div class="error" th:if="${#fields.hasErrors('phone')}" th:text="${#fields.errors('phone')[0]}"></div>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password">
+                <div class="error" th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}"></div>
+                <div class="small muted" th:unless="${#fields.hasErrors('password')}">8+ characters, with a letter and a number</div>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('confirmPassword') or #fields.hasErrors('passwordsMatch')} ? 'has-error'">
+                <label for="confirmPassword">Password again</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
+                <div class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:text="${#fields.errors('confirmPassword')[0]}"></div>
+                <div class="error" th:if="${#fields.hasErrors('passwordsMatch')}" th:text="${#fields.errors('passwordsMatch')[0]}"></div>
+            </div>
+        </div>
+        <label class="check">
+            <input type="checkbox" th:field="*{accepted}"> I agree that Carati keeps my details to manage my reservations.
+        </label>
+        <div class="error" th:if="${#fields.hasErrors('accepted')}" th:text="${#fields.errors('accepted')[0]}"></div>
+        <button class="btn block" type="submit" style="margin-top:1.2rem">Create my account</button>
+        <p class="small muted auth-foot">Already have an account? <a th:href="@{/login}">Sign in</a></p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

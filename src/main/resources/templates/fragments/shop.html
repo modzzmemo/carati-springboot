@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+  Shared pieces of every shop page. A page includes them with
+    th:replace="~{fragments/shop :: head('Title')}"   and so on.
+  The look follows the React storefront's Navbar.jsx and Footer.jsx.
+-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | CARATI'">CARATI</title>
+    <link rel="icon" type="image/png" th:href="@{/assets/logo.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,300;0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Cinzel:wght@400;500&family=Montserrat:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/carati.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+
+<body>
+
+<header th:fragment="header(active)" class="site-header">
+    <div class="container bar">
+        <a class="logo" th:href="@{/}"><img th:src="@{/assets/logo-navy.png}" alt="Carati Jewels"></a>
+
+        <nav class="nav-links" aria-label="Main">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a>
+            <a th:href="@{/story}" th:classappend="${active == 'story'} ? 'active'">La Maison</a>
+            <a th:href="@{/shop}" th:classappend="${active == 'shop'} ? 'active'">Shop</a>
+            <a th:href="@{/contact}" th:classappend="${active == 'contact'} ? 'active'">Contact</a>
+        </nav>
+
+        <div class="nav-icons">
+            <a class="icon-btn" th:href="@{/shop} + '#search'" aria-label="Search the catalogue">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+            <a class="icon-btn hide-sm" th:href="@{/contact}" aria-label="Visit the boutique">
+                <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
+            <a class="icon-btn" th:href="${me} ? @{/account} : @{/login}"
+               th:aria-label="${me} ? 'My account' : 'Sign in'" th:title="${me} ? 'My account' : 'Sign in'"
+               th:classappend="${active == 'account'} ? 'on'">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
+            <a class="icon-btn" th:href="@{/basket}" th:aria-label="'Your basket, ' + ${basketCount} + ' pieces'">
+                <svg viewBox="0 0 24 24"><path d="M6 7h12l1 14H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+                <span class="count" th:if="${basketCount > 0}" th:text="${basketCount}">0</span></a>
+            <a class="pill-link" th:if="${me}" th:href="@{/account}" th:text="${#strings.abbreviate(me.name, 18)}">My account</a>
+            <a class="pill-link" th:unless="${me}" th:href="@{/login}">Sign in</a>
+
+            <details class="menu">
+                <summary class="icon-btn" aria-label="Menu">
+                    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+                <nav aria-label="Mobile">
+                    <a th:href="@{/}">Home</a>
+                    <a th:href="@{/story}">La Maison</a>
+                    <a th:href="@{/shop}">Shop</a>
+                    <a th:href="@{/contact}">Contact</a>
+                    <a th:href="@{/reservation}">Find a reservation</a>
+                    <a th:if="${me}" th:href="@{/account}">My account</a>
+                    <a th:unless="${me}" th:href="@{/login}">Sign in</a>
+                    <a th:unless="${me}" th:href="@{/register}">Create an account</a>
+                </nav>
+            </details>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <div class="flash ok" th:if="${success}" th:text="${success}" role="status"></div>
+    <div class="flash bad" th:if="${error}" th:text="${error}" role="alert"></div>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <a class="logo" th:href="@{/}"><img th:src="@{/assets/logo-white.png}" alt="Carati Jewels"></a>
+                <p>One-of-a-kind gold pieces since 2008, priced every day by the gold rate.
+                    Reserve online, pay and collect in the boutique.</p>
+            </div>
+            <div>
+                <h4>Shop</h4>
+                <ul>
+                    <li><a th:href="@{/shop}">All pieces</a></li>
+                    <li th:each="c : ${footerCategories}"><a th:href="@{/shop(category=${c.id})}" th:text="${c.name}">Rings</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Explore</h4>
+                <ul>
+                    <li><a th:href="@{/story}">La Maison</a></li>
+                    <li><a th:href="@{/contact}">Visit the boutique</a></li>
+                    <li><a th:href="@{/api/products}">REST API</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Service</h4>
+                <ul>
+                    <li><a th:href="@{/account}">My account</a></li>
+                    <li><a th:href="@{/register}">Create an account</a></li>
+                    <li><a th:href="@{/reservation}">Find a reservation</a></li>
+                    <li><a th:href="@{/basket}">My basket</a></li>
+                    <li><a th:href="@{/admin}">Staff panel</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; Carati Jewels. All rights reserved. <a th:href="@{/cookies}">Privacy &amp; cookies</a></span>
+            <span>Prices follow today's gold rate. Reserve online, pay and collect in the boutique.</span>
+        </div>
+    </div>
+
+    <!-- COOKIE BANNER: shown until the shopper chooses. The choice is saved in the carati_consent cookie. -->
+    <div class="cookie-banner" th:if="${currentPath != null and cookieConsent == null}" role="dialog"
+         aria-label="Cookie choice">
+        <p>We use cookies to keep your basket and, if you allow it, to remember the pieces you viewed.
+            <a th:href="@{/cookies}">Read more</a></p>
+        <form method="post" th:action="@{/cookies/consent}">
+            <input type="hidden" name="back" th:value="${currentPath}">
+            <button class="btn outline" name="choice" value="decline">Decline</button>
+            <button class="btn" name="choice" value="accept">Accept</button>
+        </form>
+    </div>
+</footer>
+
+</body>
+</html>

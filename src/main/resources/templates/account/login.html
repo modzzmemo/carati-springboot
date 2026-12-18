@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('account')}"></header>
+
+<main class="container section auth">
+    <form class="panel" th:action="@{/login}" th:object="${loginForm}" method="post" novalidate>
+        <p class="eyebrow">My Carati</p>
+        <h1>Sign in</h1>
+        <div th:replace="~{fragments/shop :: flash}"></div>
+        <input type="hidden" name="next" th:value="${next}">
+        <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+            <label for="email">Email</label>
+            <input id="email" th:field="*{email}" type="email" autocomplete="username">
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}"></div>
+        </div>
+        <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password">
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}"></div>
+        </div>
+        <button class="btn block" type="submit">Sign in</button>
+        <p class="small muted auth-foot">New to Carati? <a th:href="@{/register}">Create an account</a></p>
+        <p class="small muted">Staff? <a th:href="@{/admin/login}">Sign in to the staff panel</a></p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

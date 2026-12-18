@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('My history')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('account')}"></header>
+
+<!-- TRANSACTIONS HISTORY of the signed-in customer: every reservation, then every action on the account. -->
+<main class="container section account-page">
+    <div th:replace="~{account/nav :: nav('history')}"></div>
+
+    <section class="panel">
+        <h2>My reservations and purchases</h2>
+        <p class="muted" th:if="${#lists.isEmpty(orders)}">No reservations yet. <a th:href="@{/shop}">Browse the collection</a></p>
+        <table class="data" th:unless="${#lists.isEmpty(orders)}">
+            <thead><tr><th>Code</th><th>Pieces</th><th>Total</th><th>Status</th><th>Reserved</th><th>Closed</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td><a th:href="@{/reservation/{c}(c=${o.lookupCode})}" th:text="${o.lookupCode}">CODE</a></td>
+                <td><span th:each="i, st : ${o.items}" th:text="${i.titleAtPurchase} + (${st.last} ? '' : ', ')">Ring</span></td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(o.total, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td><span class="badge" th:classappend="${#strings.toLowerCase(o.status.name())}" th:text="${o.status}">PENDING</span></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}">date</td>
+                <td th:text="${o.closedAt} ? ${#temporals.format(o.closedAt, 'dd MMM yyyy HH:mm')} : '—'">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel" style="margin-top:1.5rem">
+        <h2>Account activity</h2>
+        <table class="data">
+            <thead><tr><th>When</th><th>What</th><th>Details</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(activity)}"><td colspan="3" class="muted">Nothing yet.</td></tr>
+            <tr th:each="a : ${activity}">
+                <td th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy HH:mm')}">date</td>
+                <td th:text="${a.actionLabel}">Signed in</td>
+                <td class="muted" th:text="${a.details} ?: ''">details</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

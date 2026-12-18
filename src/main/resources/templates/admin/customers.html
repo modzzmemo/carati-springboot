@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Customers')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('customers')}"></aside>
+    <main>
+        <h1>Customers</h1>
+        <p class="muted small">A customer is created the first time someone reserves with a phone number.</p>
+        <table class="data">
+            <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Phone</th><th>Email</th><th>Total spend</th><th>Tier</th><th>Since</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(customers)}"><td colspan="8" class="muted">No customers yet.</td></tr>
+            <tr th:each="c : ${customers}">
+                <td><a th:href="@{/admin/customers/{id}(id=${c.id})}" th:text="${c.code}">CUS</a></td>
+                <td th:text="${c.name}">name</td>
+                <td><span class="badge" th:classappend="${c.registered} ? 'confirmed' : 'draft'" th:text="${c.registered} ? 'Account' : 'Guest'">Guest</span></td>
+                <td th:text="${c.phone}">phone</td>
+                <td th:text="${c.email} ?: '-'">email</td>
+                <td th:text="'EGP ' + ${#numbers.formatDecimal(c.totalSpend, 1, 'COMMA', 2, 'POINT')}">0</td>
+                <td><span class="badge" th:text="${c.vipTier}">standard</span></td>
+                <td th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">date</td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

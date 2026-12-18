@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head(${item.piece.title})}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('shop')}"></header>
+
+<main th:with="p=${item.piece}">
+    <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a th:href="@{/shop}">Shop</a> /
+            <a th:href="@{/shop(category=${p.category.id})}" th:text="${p.category.name}">Rings</a> /
+            <span th:text="${p.title}">Title</span>
+        </nav>
+
+        <div th:replace="~{fragments/shop :: flash}"></div>
+
+        <!-- Photo left, details right (ProductDetailPage.jsx) -->
+        <div class="pdp">
+            <div class="photo"><img th:src="@{${p.photo}}" th:alt="${p.title}"></div>
+
+            <div>
+                <p class="eyebrow" th:text="${p.category.name} + ' · ' + ${p.karat} + 'K gold'">Rings · 18K gold</p>
+                <h1 th:text="${p.title}">Title</h1>
+                <p class="price" th:text="'EGP ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">EGP 0</p>
+                <p class="note">Today's price, from today's gold rate. Once you reserve, it is frozen for you
+                    for 30 minutes while you come to the boutique or pay.</p>
+
+                <p class="avail" th:if="${p.buyable}">Available &middot; one of a kind</p>
+                <p class="avail off" th:if="${p.status.name() == 'RESERVED'}">Reserved by another client</p>
+                <p class="avail off" th:if="${p.status.name() == 'SOLD'}">Sold</p>
+
+                <div class="buy">
+                    <th:block th:if="${p.buyable}">
+                        <a th:if="${inBasket}" class="btn outline block" th:href="@{/basket}">&check; In your basket &middot; reserve now</a>
+                        <form th:unless="${inBasket}" th:action="@{/basket/add/{id}(id=${p.id})}" method="post">
+                            <button class="btn block" type="submit" th:disabled="${basketFull}">Add to my reservation</button>
+                        </form>
+                        <p class="small muted" th:if="${basketFull and !inBasket}">Your basket is full (5 pieces at most).</p>
+                        <p class="small muted">No payment online. Reserve, then pay in the boutique, by InstaPay or by mobile wallet.</p>
+                    </th:block>
+                    <p class="small muted" th:if="${p.status.name() == 'RESERVED'}">It may become available again if the reservation is not completed.</p>
+                    <p class="small muted" th:if="${p.status.name() == 'SOLD'}">This piece has found its owner. <a th:href="@{/shop}">See the collection</a></p>
+                </div>
+
+                <div class="block" th:if="${p.description}">
+                    <h2>About this piece</h2>
+                    <p th:text="${p.description}" style="margin:0">Description</p>
+                </div>
+
+                <div class="block">
+                    <h2>Specifications &amp; price</h2>
+                    <dl class="specs">
+                        <dt>Gold</dt><dd th:text="${p.karat} + 'K'">18K</dd>
+                        <dt>Weight</dt><dd th:text="${p.weightGrams} + ' g'">0 g</dd>
+                        <dt>Gold rate today</dt><dd th:text="'EGP ' + ${#numbers.formatDecimal(goldRate, 1, 'COMMA', 2, 'POINT')} + ' / g'">0</dd>
+                        <dt>Making charge</dt><dd th:text="'EGP ' + ${#numbers.formatDecimal(p.makingChargePerGram, 1, 'COMMA', 2, 'POINT')} + ' / g'">0</dd>
+                        <dt>Stones</dt><dd th:text="'EGP ' + ${#numbers.formatDecimal(p.stoneValue, 1, 'COMMA', 2, 'POINT')}">0</dd>
+                        <dt>Serial</dt><dd th:text="${p.serialNumber}" style="font-family:monospace">CRT</dd>
+                    </dl>
+                    <p class="small muted" style="margin-top:1rem">Price = (gold rate + making charge) &times; weight + stones.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="related" th:if="${!#lists.isEmpty(related)}">
+        <div class="container">
+            <div class="title-rule"><h2>You may also like</h2></div>
+            <div class="products four">
+                <a class="product" th:each="r : ${related}" th:href="@{/pieces/{id}(id=${r.piece.id})}">
+                    <div class="img"><img th:src="@{${r.piece.photo}}" th:alt="${r.piece.title}" loading="lazy"></div>
+                    <h3 th:text="${r.piece.title}">Title</h3>
+                    <p class="price" th:text="'EGP ' + ${#numbers.formatDecimal(r.price, 1, 'COMMA', 2, 'POINT')}">EGP 0</p>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

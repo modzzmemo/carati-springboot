@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head('Activity')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{fragments/admin :: sidebar('activity')}"></aside>
+    <!-- The operations history of every user: customers, staff and the background expiry job. -->
+    <main>
+        <h1>Activity</h1>
+        <p class="muted small">Every sign-in, reservation, payment, price change and profile change, newest first (latest 200).</p>
+        <nav class="tabs" style="margin:1.2rem 0">
+            <a th:href="@{/admin/activity}" th:classappend="${role == null} ? 'active'">Everyone</a>
+            <a th:each="r : ${roles}" th:href="@{/admin/activity(role=${r})}" th:classappend="${role == r} ? 'active'"
+               th:text="${#strings.capitalize(#strings.toLowerCase(r.name()))}">Customer</a>
+        </nav>
+        <table class="data">
+            <thead><tr><th>When</th><th>Role</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(entries)}"><td colspan="5" class="muted">Nothing yet.</td></tr>
+            <tr th:each="a : ${entries}">
+                <td th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy HH:mm:ss')}">date</td>
+                <td><span class="badge" th:classappend="${a.actorRole.name() == 'CUSTOMER'} ? 'confirmed' : (${a.actorRole.name() == 'STAFF'} ? 'pending' : 'draft')"
+                          th:text="${a.actorRole}">STAFF</span></td>
+                <td>
+                    <a th:if="${a.actorRole.name() == 'CUSTOMER' and a.actorId != null}"
+                       th:href="@{/admin/customers/{id}(id=${a.actorId})}" th:text="${a.actorName}">name</a>
+                    <span th:unless="${a.actorRole.name() == 'CUSTOMER' and a.actorId != null}" th:text="${a.actorName}">name</span>
+                </td>
+                <td th:text="${a.actionLabel}">Signed in</td>
+                <td class="muted" th:text="${a.details} ?: ''">details</td>
+            </tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Shop')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('shop')}"></header>
+
+<main>
+    <!-- Heading band with the picture on the right (ShopPage.jsx) -->
+    <section class="page-hero">
+        <img th:src="@{/assets/shop-hero.webp}" alt="">
+        <div class="container">
+            <h1>Shop all jewellery</h1>
+            <div class="diamond-rule" aria-hidden="true"><i></i></div>
+            <p class="tagline">Each piece is one of a kind. Prices follow today's gold rate.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Search: keeps the chosen category, karat and sort -->
+        <form id="search" class="searchbar" th:action="@{/shop}" method="get" role="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <label for="q" class="sr-only">Search by name or serial number</label>
+            <input id="q" name="q" type="search" th:value="${q}" placeholder="Search by name or serial number">
+            <input type="hidden" name="category" th:value="${selectedCategory}" th:if="${selectedCategory != null}">
+            <input type="hidden" name="karat" th:value="${selectedKarat}" th:if="${selectedKarat != null}">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <button type="submit">Search</button>
+        </form>
+
+        <!-- Category pills -->
+        <nav class="pills" aria-label="Categories">
+            <a th:href="@{/shop(q=${q}, karat=${selectedKarat}, sort=${sort})}"
+               th:classappend="${selectedCategory == null} ? 'active'">All</a>
+            <a th:each="c : ${categories}" th:text="${c.name}"
+               th:href="@{/shop(category=${c.id}, q=${q}, karat=${selectedKarat}, sort=${sort})}"
+               th:classappend="${c.id == selectedCategory} ? 'active'">Rings</a>
+        </nav>
+
+        <!-- Count, karat and sort -->
+        <div class="refine">
+            <span th:text="${#lists.size(pieces)} + (${#lists.size(pieces) == 1} ? ' piece' : ' pieces')">0 pieces</span>
+            <form th:action="@{/shop}" method="get">
+                <input type="hidden" name="q" th:value="${q}" th:if="${q != null}">
+                <input type="hidden" name="category" th:value="${selectedCategory}" th:if="${selectedCategory != null}">
+                <label for="karat" class="sr-only">Karat</label>
+                <select id="karat" name="karat" onchange="this.form.submit()">
+                    <option value="">All karats</option>
+                    <option th:each="k : ${karats}" th:value="${k}" th:text="${k} + 'K gold'" th:selected="${k == selectedKarat}">18K</option>
+                </select>
+                <label for="sort" class="sr-only">Sort</label>
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="new" th:selected="${sort == 'new'}">Newest</option>
+                    <option value="price-asc" th:selected="${sort == 'price-asc'}">Price: low to high</option>
+                    <option value="price-desc" th:selected="${sort == 'price-desc'}">Price: high to low</option>
+                </select>
+                <noscript><button class="btn small" type="submit">Apply</button></noscript>
+            </form>
+        </div>
+
+        <div th:replace="~{fragments/shop :: flash}"></div>
+
+        <div class="empty" th:if="${#lists.isEmpty(pieces)}">
+            <p th:text="${q != null and !#strings.isEmpty(q)} ? 'No pieces match “' + ${q} + '”.' : 'No pieces match this selection.'">No pieces.</p>
+            <a class="link-btn" th:href="@{/shop}">Show all pieces</a>
+        </div>
+
+        <ul class="products">
+            <li th:each="item : ${pieces}">
+                <a class="product" th:href="@{/pieces/{id}(id=${item.piece.id})}">
+                    <div class="img">
+                        <img th:src="@{${item.piece.photo}}" th:alt="${item.piece.title}" loading="lazy">
+                        <span class="badge reserved" th:if="${item.piece.status.name() == 'RESERVED'}">Reserved</span>
+                        <span class="badge" th:if="${basket.contains(item.piece.id)}">In your basket</span>
+                    </div>
+                    <h3 th:text="${item.piece.title}">Title</h3>
+                    <p class="price" th:text="'EGP ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">EGP 0</p>
+                    <p class="meta" th:text="${item.piece.karat} + 'K · ' + ${item.piece.serialNumber}">18K · CRT</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

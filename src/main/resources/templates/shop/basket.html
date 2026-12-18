@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/shop :: head('Your basket')}"></head>
+<body>
+<header th:replace="~{fragments/shop :: header('basket')}"></header>
+
+<main class="container">
+    <div th:replace="~{fragments/shop :: flash}"></div>
+
+    <div th:if="${#lists.isEmpty(items)}" class="section center">
+        <h1>Your basket is empty</h1>
+        <p class="muted">Each piece is one of a kind. Add up to 5 and reserve them together.</p>
+        <p><a class="btn" th:href="@{/shop}">Go to the shop</a></p>
+    </div>
+
+    <div class="basket" th:unless="${#lists.isEmpty(items)}">
+        <section>
+            <p class="eyebrow">Your basket</p>
+            <h1 th:text="${#lists.size(items)} + ' of ' + ${limit} + ' pieces'">Basket</h1>
+            <div class="line" th:each="item : ${items}">
+                <img th:src="@{${item.piece.photo}}" th:alt="${item.piece.title}">
+                <div>
+                    <a th:href="@{/pieces/{id}(id=${item.piece.id})}" th:text="${item.piece.title}">Title</a>
+                    <div class="small muted" th:text="${item.piece.karat} + 'K · ' + ${item.piece.weightGrams} + ' g'">18K</div>
+                    <div class="error" th:unless="${item.piece.buyable}">No longer available - please remove it.</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="price" th:text="'EGP ' + ${#numbers.formatDecimal(item.price, 1, 'COMMA', 2, 'POINT')}">0</div>
+                    <form th:action="@{/basket/remove/{id}(id=${item.piece.id})}" method="post">
+                        <button class="link-btn small" type="submit">Remove</button>
+                    </form>
+                </div>
+            </div>
+            <div class="total-row"><span>Total today</span>
+                <span th:text="'EGP ' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">0</span></div>
+        </section>
+
+        <!-- VALIDATION: each th:errors shows the message from the rule on ReservationForm -->
+        <section class="panel">
+            <h2>Who is reserving</h2>
+            <p class="small muted" th:unless="${me}"><a th:href="@{/login(next='/basket')}">Sign in</a> or
+                <a th:href="@{/register}">create an account</a> to keep this reservation in your history,
+                or simply reserve as a guest below.</p>
+            <p class="small muted" th:if="${me}">Signed in as <b th:text="${me.name}">name</b>: this reservation will
+                appear in <a th:href="@{/account/history}">your history</a>.</p>
+            <form th:action="@{/basket/reserve}" th:object="${reservationForm}" method="post" novalidate>
+                <div class="field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                    <label for="name">Full name</label>
+                    <input id="name" th:field="*{name}" type="text" autocomplete="name">
+                    <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+                    <label for="phone">Mobile number</label>
+                    <input id="phone" th:field="*{phone}" type="tel" autocomplete="tel" placeholder="01001234567">
+                    <div class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                    <label for="email">Email (optional, for your confirmation)</label>
+                    <input id="email" th:field="*{email}" type="email" autocomplete="email">
+                    <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="terms">
+                    Reserving holds these pieces for 30 minutes at exactly this price. Pay in the shop, by InstaPay or by
+                    mobile wallet; our team verifies every payment before confirming your purchase. You collect in the
+                    shop with a private code shown after reserving.
+                    <label class="check" style="margin-top:.7rem">
+                        <input type="checkbox" th:field="*{accepted}"> I accept these exact terms for the pieces above.
+                    </label>
+                    <div class="error" th:if="${#fields.hasErrors('accepted')}" th:errors="*{accepted}"></div>
+                </div>
+                <button class="btn" type="submit" style="width:100%" th:disabled="${hasUnavailable}">Reserve for 30 minutes</button>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>
